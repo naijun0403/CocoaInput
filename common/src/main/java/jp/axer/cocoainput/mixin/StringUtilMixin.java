@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public final class StringUtilMixin {
 
     @Inject(at = @At("RETURN"), method = "isAllowedChatCharacter", cancellable = true)
-    private static void isAllowedChatCharacter(final char c, final CallbackInfoReturnable<Boolean> cir) {
+    private static void isAllowedChatCharacter(final int c, final CallbackInfoReturnable<Boolean> cir) {
         cir.setReturnValue(c >= ' ' && c != 127);
     }
 }

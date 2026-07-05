@@ -70,7 +70,7 @@ public final class WinController implements CocoaInputController {
         } catch (IOException e) {
             e.printStackTrace();
         }
-        Handle.INSTANCE.initialize(org.lwjgl.glfw.GLFWNativeWin32.glfwGetWin32Window(Minecraft.getInstance().getWindow().getWindow()), pc, dc, rc, Logger.clangLog, Logger.clangError, Logger.clangDebug);
+        Handle.INSTANCE.initialize(org.lwjgl.glfw.GLFWNativeWin32.glfwGetWin32Window(Minecraft.getInstance().getWindow().handle()), pc, dc, rc, Logger.clangLog, Logger.clangError, Logger.clangDebug);
     }
 
     @Override

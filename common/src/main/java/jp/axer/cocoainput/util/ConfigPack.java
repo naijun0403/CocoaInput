@@ -12,9 +12,16 @@ public interface ConfigPack {
         public boolean isNativeCharTyped() {
             return true;
         }
+
+        @Override
+        public boolean isInlinePreedit() {
+            return true;
+        }
     };
 
     public boolean isAdvancedPreeditDraw();
 
     public boolean isNativeCharTyped();
+
+    public boolean isInlinePreedit();
 }

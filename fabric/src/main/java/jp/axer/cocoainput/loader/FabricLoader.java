@@ -22,7 +22,7 @@ public final class FabricLoader implements ClientModInitializer {
         ModLogger.log("Config path:" + net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("cocoainput.json").toString());
         FCConfig.init("cocoainput", net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("cocoainput.json"), FCConfig.class);
         CocoaInput.config = new FCConfig();
-        ModLogger.log("ConfigPack:" + CocoaInput.config.isAdvancedPreeditDraw() + " " + CocoaInput.config.isNativeCharTyped());
+        ModLogger.log("ConfigPack:" + CocoaInput.config.isAdvancedPreeditDraw() + " " + CocoaInput.config.isNativeCharTyped() + " " + CocoaInput.config.isInlinePreedit());
     }
 
     public void onChangeScreen(Screen sc) {

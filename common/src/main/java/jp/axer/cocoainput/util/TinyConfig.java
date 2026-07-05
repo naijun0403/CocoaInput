@@ -20,7 +20,7 @@ import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Button;
@@ -193,7 +193,7 @@ public class TinyConfig {
                     } catch (IllegalAccessException ignore) {
                     }
                 write();
-                minecraft.setScreen(parent);
+                minecraft.setScreenAndShow(parent);
             }).bounds(this.width / 2 - 100, this.height - 28, 200, 20).build());
 
             int y = 45;
@@ -202,34 +202,32 @@ public class TinyConfig {
                     Map.Entry<Button.OnPress, Function<Object, Component>> widget = (Map.Entry<Button.OnPress, Function<Object, Component>>) info.widget;
                     addRenderableWidget(Button.builder(widget.getValue().apply(info.value), widget.getKey()).bounds(width - 85, y, info.width, 20).build());
                 } else {
-                    EditBox widget = addWidget(new EditBox(font, width - 85, y, info.width, 20, null));
+                    EditBox widget = addRenderableWidget(new EditBox(font, width - 85, y, info.width, 20, null));
                     widget.setValue(info.tempValue);
 
                     Predicate<String> processor = ((BiFunction<EditBox, Button, Predicate<String>>) info.widget).apply(widget, done);
-                    widget.setFilter(processor);
+                    widget.setResponder(processor::test);
                     processor.test(info.tempValue);
-
-                    addWidget(widget);
                 }
                 y += 30;
             }
         }
 
         @Override
-        public void render(GuiGraphics helper, int mouseX, int mouseY, float delta) {
-            this.renderBackground(helper, mouseX, mouseY, delta);
+        public void extractRenderState(GuiGraphicsExtractor helper, int mouseX, int mouseY, float delta) {
+            this.extractBackground(helper, mouseX, mouseY, delta);
 
             if (mouseY >= 40 && mouseY <= 39 + entries.size() * 30) {
                 int low = ((mouseY - 10) / 30) * 30 + 10 + 2;
                 helper.fill(0, low, width, low + 30 - 4, 0x33FFFFFF);
             }
 
-            super.render(helper, mouseX, mouseY, delta);
-            helper.drawCenteredString(font, title, width / 2, 15, 0xFFFFFF);
+            super.extractRenderState(helper, mouseX, mouseY, delta);
+            helper.centeredText(font, title, width / 2, 15, 0xFFFFFF);
 
             int y = 40;
             for (EntryInfo info : entries) {
-                helper.drawString(font, Component.literal(info.comment), 12, y + 10, 0xFFFFFF);
+                helper.text(font, Component.literal(info.comment), 12, y + 10, 0xFFFFFF);
 				/*
                 if (info.error != null && info.error.getKey().isMouseOver(mouseX,mouseY))
                     renderTooltip(matrices, info.error.getValue(), mouseX, mouseY);

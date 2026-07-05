@@ -49,19 +49,10 @@ public final class X11Controller implements CocoaInputController {
     };
 
     public static void setupKeyboardEvent() {
-        Minecraft.getInstance().keyboardHandler.setup(window);
-        GLFW.glfwSetCharModsCallback(window, (window1, codepoint, mods) -> {
-            Minecraft.getInstance().execute(() -> {
-                if (X11Controller.focusedOperator != null) {
-                    X11Controller.focusedOperator.owner.insertText(String.valueOf(Character.toChars(codepoint)), 0, 0);
-                } else {
-                    Minecraft.getInstance().keyboardHandler.charTyped(window1, codepoint, mods);
-                }
-            });
-        });
+        Minecraft.getInstance().keyboardHandler.setup(Minecraft.getInstance().getWindow());
     }
 
-    private static final long window = Minecraft.getInstance().getWindow().getWindow();
+    private static final long window = Minecraft.getInstance().getWindow().handle();
 
     public X11Controller() throws IOException {
         setupKeyboardEvent();
