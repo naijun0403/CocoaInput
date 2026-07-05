@@ -11,6 +11,7 @@ import org.apache.commons.io.IOUtils;
 import com.sun.jna.Platform;
 import jp.axer.cocoainput.arch.darwin.DarwinController;
 import jp.axer.cocoainput.arch.dummy.DummyController;
+import jp.axer.cocoainput.arch.wayland.WaylandController;
 import jp.axer.cocoainput.arch.win.WinController;
 import jp.axer.cocoainput.arch.x11.X11Controller;
 import jp.axer.cocoainput.plugin.CocoaInputController;
@@ -35,8 +36,20 @@ public final class CocoaInput {
                 CocoaInput.applyController(new DarwinController());
             } else if (Platform.isWindows()) {
                 CocoaInput.applyController(new WinController());
+            } else if (Platform.isLinux() && !Boolean.getBoolean("cocoainput.disableWayland") && WaylandController.isAvailable()) {
+                try {
+                    CocoaInput.applyController(new WaylandController());
+                } catch (Throwable throwable) {
+                    ModLogger.error("CocoaInput Wayland controller failed to initialize. Falling back to Minecraft's built-in IME path.", throwable);
+                    CocoaInput.applyController(new DummyController());
+                }
             } else if (Platform.isX11()) {
-                CocoaInput.applyController(new X11Controller());
+                if (Boolean.getBoolean("cocoainput.legacyX11")) {
+                    CocoaInput.applyController(new X11Controller());
+                } else {
+                    ModLogger.log("CocoaInput legacy X11 native hook is disabled on Minecraft 26.2. Using Minecraft's built-in IME path.");
+                    CocoaInput.applyController(new DummyController());
+                }
             } else {
                 ModLogger.log("CocoaInput cannot find appropriate Controller in running OS.");
                 CocoaInput.applyController(new DummyController());

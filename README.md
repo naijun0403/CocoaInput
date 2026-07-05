@@ -1,5 +1,5 @@
 # CocoaInput
-Support IME - Input Method Editor(Japanese, Chinese, Korean) in Minecraft on Multi-platforms(macOS, Windows, X11).
+Support IME - Input Method Editor(Japanese, Chinese, Korean) in Minecraft on Multi-platforms(macOS, Windows, X11/Wayland).
 
 ## Compiling
 1. Clone git repository
