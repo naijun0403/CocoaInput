@@ -2,10 +2,12 @@
 package jp.axer.cocoainput.wrapper;
 
 import jp.axer.cocoainput.CocoaInput;
+import jp.axer.cocoainput.mixin.EditBoxAccessor;
 import jp.axer.cocoainput.plugin.IMEOperator;
 import jp.axer.cocoainput.plugin.IMEReceiver;
 import jp.axer.cocoainput.util.ModLogger;
 import jp.axer.cocoainput.util.Rect;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 
@@ -17,6 +19,7 @@ public final class EditBoxWrapper extends IMEReceiver {
     public EditBoxWrapper(EditBox field) {
         ModLogger.debug("EditBox init: " + field.hashCode());
         owner = field;
+        owner.addFormatter(((text, displayOffset) -> Component.literal(text).getVisualOrderText()));
         myIME = CocoaInput.getController().generateIMEOperator(this);
     }
 
@@ -25,18 +28,17 @@ public final class EditBoxWrapper extends IMEReceiver {
     }
 
     public void setFocused(boolean newParam) {
-        owner.setFormatter(((abc, def) -> Component.literal(abc).getVisualOrderText()));
         myIME.setFocused(newParam);
     }
 
     @Override
     protected void setText(String text) {
-        owner.value = text;
+        accessor().cocoaInput$setValue(text);
     }
 
     @Override
     protected String getText() {
-        return owner.value;
+        return accessor().cocoaInput$getValue();
     }
 
     public boolean isCursorVisible() {
@@ -60,9 +62,12 @@ public final class EditBoxWrapper extends IMEReceiver {
 
     @Override
     public Rect getRect() {
+        EditBoxAccessor accessor = accessor();
+        Font font = accessor.cocoaInput$getFont();
+        boolean bordered = accessor.cocoaInput$isBordered();
         return new Rect( // {x,y}
-            (owner.font.width(owner.getValue().substring(0, originalCursorPosition)) + (owner.bordered ? owner.getX() + 4 : owner.getX())),
-            (owner.font.lineHeight + (owner.bordered ? owner.getY() + (owner.getHeight() - 8) / 2 : owner.getY())),
+            (font.width(owner.getValue().substring(0, originalCursorPosition)) + (bordered ? owner.getX() + 4 : owner.getX())),
+            (font.lineHeight + (bordered ? owner.getY() + (owner.getHeight() - 8) / 2 : owner.getY())),
             owner.getWidth(),
             owner.getHeight()
         );
@@ -70,6 +75,10 @@ public final class EditBoxWrapper extends IMEReceiver {
 
     @Override
     protected void notifyParent(String text) {
-        owner.onValueChange(text);
+        accessor().cocoaInput$onValueChange(text);
+    }
+
+    private EditBoxAccessor accessor() {
+        return (EditBoxAccessor) owner;
     }
 }

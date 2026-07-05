@@ -6,6 +6,9 @@ import jp.axer.cocoainput.util.PreeditFormatter;
 import jp.axer.cocoainput.util.Rect;
 import jp.axer.cocoainput.util.Tuple3;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
 
 public abstract class IMEReceiver {
 
@@ -108,9 +111,21 @@ public abstract class IMEReceiver {
     abstract protected void setSelectionPos(int p);
 
     protected void insertTextNative(String text) {
-        for (char c : text.toCharArray()) {
-            Minecraft instance = Minecraft.getInstance();
-            instance.keyboardHandler.charTyped(instance.getWindow().getWindow(), c, 0);
+        Minecraft instance = Minecraft.getInstance();
+        Screen screen = instance.gui.screen();
+        GuiEventListener listener = screen == null ? null : screen.getFocused();
+
+        for (int i = 0; i < text.length(); ) {
+            int codepoint = text.codePointAt(i);
+            i += Character.charCount(codepoint);
+
+            CharacterEvent event = new CharacterEvent(codepoint);
+            if (listener != null && listener.charTyped(event)) {
+                continue;
+            }
+            if (screen != null) {
+                screen.charTyped(event);
+            }
         }
     }
 
