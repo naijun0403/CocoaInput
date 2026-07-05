@@ -5,10 +5,9 @@ dependencies {
 }
 
 architectury {
-    common()
+    common("fabric")
 }
 
 loom {
     accessWidenerPath = file("src/main/resources/CocoaInput.accesswidener")
-    mixin { defaultRefmapName = "CocoaInput-common.refmap.json" }
 }

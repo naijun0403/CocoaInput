@@ -1,6 +1,7 @@
 plugins {
-    id "architectury-plugin" version "3.4-SNAPSHOT"
-    id "dev.architectury.loom" version "1.7-SNAPSHOT" apply false
+    id "architectury-plugin" version "3.5.169"
+    id "dev.architectury.loom" version "1.17.487" apply false
+    id "dev.architectury.loom-no-remap" version "1.17.487" apply false
 }
 
 architectury {
@@ -8,15 +9,25 @@ architectury {
 }
 
 subprojects {
-    apply plugin: "dev.architectury.loom"
+    if (project.name == "forge") {
+        apply plugin: "dev.architectury.loom-no-remap"
+    } else {
+        apply plugin: "dev.architectury.loom"
+    }
 
     loom {
         silentMojangMappingsLicense()
+        noIntermediateMappings()
+        setGenerateSrgTiny(false)
     }
 
     dependencies {
         minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
-        mappings loom.officialMojangMappings()
+        if (project.name != "forge") {
+            mappings loom.layered {
+                mappings file("${rootProject.projectDir}/mappings/26.2-named.tiny")
+            }
+        }
     }
 }
 
@@ -24,13 +35,15 @@ allprojects {
     apply plugin: "java"
     apply plugin: "architectury-plugin"
 
-    archivesBaseName = "${rootProject.archives_base_name}-${rootProject.minecraft_version}-${project.name}"
+    base {
+        archivesName = "${rootProject.archives_base_name}-${rootProject.minecraft_version}-${project.name}"
+    }
     version = rootProject.mod_version
     group = rootProject.maven_group
 
     tasks.withType(JavaCompile) {
         options.encoding = "UTF-8"
-        options.release.set(21)
+        options.release.set(25)
     }
 
     java {

@@ -7,17 +7,8 @@ architectury {
     forge()
 }
 
-loom {
-    // https://github.com/architectury/architectury-loom/issues/112
-    accessWidenerPath = project(":common").file("src/main/resources/CocoaInput.accesswidener")
-    forge {
-        convertAccessWideners = true
-        extraAccessWideners.add("CocoaInput.accesswidener")
-        mixinConfigs = [ "CocoaInput-common.mixins.json" ]
-    }
-}
-
 configurations {
+    srg
     common
     shadowCommon // Don't use shadow from the shadow plugin because we don't want IDEA to index this.
     compileClasspath.extendsFrom common
@@ -29,7 +20,7 @@ dependencies {
     forge "net.minecraftforge:forge:${rootProject.forge_version}"
 
     common(project(path: ":common", configuration: "namedElements")) { transitive false }
-    shadowCommon(project(path: ":common", configuration: "transformProductionForge")) { transitive = false }
+    shadowCommon(project(path: ":common", configuration: "namedElements")) { transitive = false }
 }
 
 processResources {
@@ -48,18 +39,20 @@ shadowJar {
     exclude "fabric.mod.json"
 
     configurations = [project.configurations.shadowCommon]
-    archiveClassifier.set("dev-shadow")
-}
-
-remapJar {
-    input.set shadowJar.archiveFile
-    dependsOn shadowJar
     archiveClassifier.set(null)
+    manifest {
+        attributes "MixinConfigs": "CocoaInput-common.mixins.json"
+    }
 }
 
 jar {
     archiveClassifier.set("dev")
+    manifest {
+        attributes "MixinConfigs": "CocoaInput-common.mixins.json"
+    }
 }
+
+assemble.dependsOn shadowJar
 
 sourcesJar {
     def commonSources = project(":common").sourcesJar
